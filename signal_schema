@@ -1,0 +1,76 @@
+
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "NEXUS Trade Signal",
+  "description": "A demo-only trade proposal. This signal is not an order or execution approval.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "signal_id",
+    "symbol",
+    "direction",
+    "timeframe",
+    "strategy_mode",
+    "entry_price",
+    "stop_loss",
+    "take_profit",
+    "confidence",
+    "created_at_utc",
+    "expires_at_utc",
+    "rationale"
+  ],
+  "properties": {
+    "signal_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Unique identifier used to prevent duplicate processing."
+    },
+    "symbol": {
+      "type": "string",
+      "enum": ["EURUSD", "GBPUSD", "XAUUSD", "BTCUSD"]
+    },
+    "direction": {
+      "type": "string",
+      "enum": ["BUY", "SELL"]
+    },
+    "timeframe": {
+      "type": "string",
+      "const": "M15"
+    },
+    "strategy_mode": {
+      "type": "string",
+      "enum": ["TREND", "RANGE", "BREAKOUT"]
+    },
+    "entry_price": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "stop_loss": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "take_profit": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100,
+      "description": "Strategy confidence score, not a probability of profit."
+    },
+    "created_at_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "expires_at_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "rationale": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000
+    }
+  }
+}
