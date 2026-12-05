@@ -1,0 +1,68 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEXUS AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:18px;background:#080d19;color:#edf3ff;font-family:Arial,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center}
+h1{color:#60a5fa;letter-spacing:4px}
+.panel{background:#131e32;border:1px solid #293b58;border-radius:14px;padding:16px;margin:15px 0}
+.muted{color:#9aabc5;font-size:13px}
+.status{color:#fbbf24}
+.market{display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid #293b58}
+.market:last-child{border:0}
+button{width:100%;padding:14px;border:0;border-radius:9px;background:#1d4ed8;color:white;font-weight:bold}
+.value{font-size:23px;font-weight:bold}
+</style>
+</head>
+<body>
+
+<header>
+<div>
+<h1>NEXUS</h1>
+<div class="muted">PERSONAL AI ASSISTANT</div>
+</div>
+<span class="status">● DEMO</span>
+</header>
+
+<div class="panel">
+<h3>Connection</h3>
+<div class="value status">Not connected</div>
+<p class="muted">MT5 connection not configured.</p>
+</div>
+
+<div class="panel">
+<h3>Market Watch</h3>
+<div class="market"><b>EURUSD</b><span class="muted">Waiting for data</span></div>
+<div class="market"><b>GBPUSD</b><span class="muted">Waiting for data</span></div>
+<div class="market"><b>XAUUSD</b><span class="muted">Waiting for data</span></div>
+<div class="market"><b>BTCUSD</b><span class="muted">Waiting for data</span></div>
+</div>
+
+<div class="panel">
+<h3>Risk Management</h3>
+<div class="market"><span>Risk per trade</span><b>0.25%</b></div>
+<div class="market"><span>Daily loss limit</span><b>1%</b></div>
+<div class="market"><span>Maximum positions</span><b>2</b></div>
+<div class="market"><span>Strategy</span><b>Adaptive</b></div>
+</div>
+
+<div class="panel">
+<h3>Trading Control</h3>
+<div class="value" style="color:#4ade80">DISABLED</div>
+<p class="muted">No real trades can be placed from this dashboard yet.</p>
+<button onclick="alert('NEXUS preview: trading remains disabled.')">
+CHECK SAFETY STATUS
+</button>
+</div>
+
+<footer class="muted" style="text-align:center;padding:20px">
+NEXUS AI · VERSION 1.0
+</footer>
+
+</body>
+</html>
