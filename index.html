@@ -2,529 +2,202 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#080d18">
-  <title>NEXUS | AI Trading Assistant</title>
-  <style>
-    :root {
-      --bg: #080d18;
-      --panel: #111a2b;
-      --panel2: #0d1524;
-      --line: #223149;
-      --text: #edf3ff;
-      --muted: #8d9bb2;
-      --cyan: #42d9e8;
-      --green: #42d69b;
-      --yellow: #f5c66a;
-      --red: #ff7185;
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      padding: 20px 14px 40px;
-      background: var(--bg);
-      color: var(--text);
-      font-family: Arial, sans-serif;
-    }
-
-    .container { max-width: 760px; margin: auto; }
-
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 22px;
-    }
-
-    h1 {
-      margin: 0;
-      font-size: 27px;
-      letter-spacing: 3px;
-    }
-
-    .subtitle {
-      color: var(--muted);
-      font-size: 11px;
-      margin-top: 5px;
-      letter-spacing: 1px;
-    }
-
-    .pill {
-      border: 1px solid var(--line);
-      background: var(--panel);
-      border-radius: 20px;
-      padding: 8px 11px;
-      font-size: 11px;
-      color: var(--yellow);
-      white-space: nowrap;
-    }
-
-    .section-title {
-      font-size: 12px;
-      color: var(--cyan);
-      letter-spacing: 1.5px;
-      margin: 23px 0 10px;
-    }
-
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: 13px;
-      padding: 16px;
-      margin-bottom: 12px;
-    }
-
-    .status-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .status-name { font-size: 14px; font-weight: bold; }
-
-    .status-value {
-      color: var(--yellow);
-      font-size: 12px;
-      font-weight: bold;
-      text-align: right;
-    }
-
-    .muted {
-      color: var(--muted);
-      font-size: 12px;
-      line-height: 1.6;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-    }
-
-    .market {
-      background: var(--panel2);
-      border: 1px solid var(--line);
-      padding: 14px;
-      border-radius: 10px;
-    }
-
-    .symbol { font-size: 15px; font-weight: bold; }
-    .waiting { color: var(--yellow); font-size: 11px; margin-top: 8px; }
-
-    .metric {
-      display: flex;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 11px 0;
-      border-bottom: 1px solid var(--line);
-      font-size: 13px;
-    }
-
-    .metric:last-child { border-bottom: 0; }
-    .metric span:first-child { color: var(--muted); }
-    .metric span:last-child { text-align: right; }
-
-    button {
-      width: 100%;
-      border: 0;
-      border-radius: 9px;
-      padding: 13px;
-      background: var(--cyan);
-      color: #06121a;
-      font-size: 13px;
-      font-weight: bold;
-      cursor: pointer;
-      margin-top: 13px;
-    }
-
-    button:disabled { opacity: 0.6; cursor: wait; }
-
-    .warning {
-      border: 1px solid #6b5330;
-      background: #211b12;
-      color: #f4d69c;
-      border-radius: 10px;
-      padding: 13px;
-      font-size: 12px;
-      line-height: 1.6;
-      margin-top: 15px;
-    }
-
-    footer {
-      text-align: center;
-      color: var(--muted);
-      font-size: 10px;
-      margin-top: 25px;
-      line-height: 1.7;
-    }
-
-    @media (max-width: 360px) {
-      body { padding: 15px 10px 30px; }
-      h1 { font-size: 23px; }
-    }
-  </style>
-</head>
-
-<body>
-  <main class="container">
-    <header>
-      <div>
-        <h1>NEXUS</h1>
-        <div class="subtitle">PERSONAL AI TRADING ASSISTANT</div>
-      </div>
-      <div class="pill">DEMO ONLY</div>
-    </header>
-
-    <div class="section-title">SYSTEM CONNECTION</div>
-    <section class="card">
-      <div class="status-top">
-        <div class="status-name">Backend API</div>
-        <div class="status-value" id="backendStatus">CHECKING...</div>
-      </div>
-      <p class="muted" id="connectionMessage">
-        Checking the NEXUS server. The first connection may take a little time.
-      </p>
-      <div class="metric">
-        <span>System state</span>
-        <span id="systemState">UNKNOWN</span>
-      </div>
-      <div class="metric">
-        <span>Last status check</span>
-        <span id="lastCheck">Not checked</span>
-      </div>
-      <button id="refreshButton" onclick="refreshStatus()">REFRESH SYSTEM STATUS</button>
-    </section>
-
-    <div class="section-title">LIVE SYSTEM COMPONENTS</div>
-    <section class="card">
-      <div class="metric">
-        <span>Market data</span>
-        <span id="marketData">NOT CONNECTED</span>
-      </div>
-      <div class="metric">
-        <span>Strategy engine</span>
-        <span id="strategyEngine">NOT RUNNING</span>
-      </div>
-      <div class="metric">
-        <span>Risk engine</span>
-        <span id="riskEngine">NOT RUNNING</span>
-      </div>
-      <div class="metric">
-        <span>MT5 connection</span>
-        <span id="mt5Connection">NOT CONNECTED</span>
-      </div>
-      <div class="metric">
-        <span>Automated trading</span>
-        <span id="autoTrading">DISABLED</span>
-      </div>
-      <div class="metric">
-        <span>Emergency stop</span>
-        <span id="emergencyStop">ACTIVE</span>
-      </div>
-    </section>
-
-    <div class="section-title">MARKET WATCH</div>
-    <section class="grid">
-      <div class="market">
-        <div class="symbol">EURUSD</div>
-        <div class="waiting">WAITING FOR MARKET DATA</div>
-      </div>
-      <div class="market">
-        <div class="symbol">GBPUSD</div>
-        <div class="waiting">WAITING FOR MARKET DATA</div>
-      </div>
-      <div class="market">
-        <div class="symbol">XAUUSD</div>
-        <div class="waiting">WAITING FOR MARKET DATA</div>
-      </div>
-      <div class="market">
-        <div class="symbol">BTCUSD</div>
-        <div class="waiting">WAITING FOR MARKET DATA</div>
-      </div>
-    </section>
-
-    <div class="section-title">STRATEGY CONFIGURATION</div>
-    <section class="card">
-      <div class="metric">
-        <span>Strategy</span>
-        <span>Adaptive Hybrid</span>
-      </div>
-      <div class="metric">
-        <span>Analysis timeframe</span>
-        <span>M15 / H1</span>
-      </div>
-      <div class="metric">
-        <span>Indicators</span>
-        <span>EMA / RSI / MACD / ATR</span>
-      </div>
-      <div class="metric">
-        <span>Signal status</span>
-        <span>NOT CONNECTED</span>
-      </div>
-    </section>
-
-    <div class="section-title">RISK MANAGEMENT</div>
-    <section class="card">
-      <div class="metric">
-        <span>Risk per trade</span>
-        <span>0.25%</span>
-      </div>
-      <div class="metric">
-        <span>Daily loss limit</span>
-        <span>1%</span>
-      </div>
-      <div class="metric">
-        <span>Maximum open positions</span>
-        <span>2</span>
-      </div>
-      <div class="metric">
-        <span>Minimum risk / reward</span>
-        <span>1 : 1.5</span>
-      </div>
-      <div class="metric">
-        <span>Martingale / grid</span>
-        <span>PROHIBITED</span>
-      </div>
-    </section>
-
-    <div class="warning">
-      <strong>Safety notice</strong><br>
-      NEXUS is in development mode. Market prices and trading signals are not connected.
-      Automated trading is disabled and the emergency stop remains active.
-      A working backend connection does not mean MT5 is connected.
-    </div>
-
-    <footer>
-      NEXUS PERSONAL PROJECT · DEVELOPMENT BUILD<br>
-      DEMO ENVIRONMENT ONLY · NO LIVE TRADE EXECUTION
-    </footer>
-  </main>
-
-  <script>
-    const API_URL = "https://nuxes2.onrender.com/api/v1/status";
-
-    function show(id, value) {
-      document.getElementById(id).textContent = String(value);
-    }
-
-    function displayBoolean(value, trueText, falseText) {
-      return value === true ? trueText : falseText;
-    }
-
-    async function refreshStatus() {
-      const button = document.getElementById("refreshButton");
-      button.disabled = true;
-      button.textContent = "CONNECTING...";
-      show("backendStatus", "CHECKING...");
-      show("connectionMessage", "Contacting the NEXUS backend. Please wait...");
-
-      try {
-        const response = await fetch(API_URL, {
-          method: "GET",
-          headers: { "Accept": "application/json" },
-          cache: "no-store"
-        });
-
-        if (!response.ok) {
-          throw new Error("Server returned HTTP " + response.status);
-        }
-
-        const data = await response.json();
-
-        show("backendStatus", "BACKEND ONLINE");
-        show("connectionMessage", "The NEXUS backend responded successfully.");
-        show("systemState", data.system_state ?? "UNKNOWN");
-        show("marketData", data.market_data ?? "UNKNOWN");
-        show("strategyEngine", data.strategy_engine ?? "UNKNOWN");
-        show("riskEngine", data.risk_engine ?? "UNKNOWN");
-        show("mt5Connection", data.mt5_connection ?? "UNKNOWN");
-
-        show(
-          "autoTrading",
-          displayBoolean(data.automated_trading_enabled, "ENABLED", "DISABLED")
-        );
-
-        show(
-          "emergencyStop",
-          displayBoolean(data.emergency_stop, "ACTIVE", "INACTIVE")
-        );
-
-        show("lastCheck", new Date().toLocaleString());
-      } catch (error) {
-        show("backendStatus", "BACKEND OFFLINE");
-        show(
-          "connectionMessage",
-          "Could not retrieve backend status. The free server may be waking up, or the connection may have failed. Try again shortly."
-        );
-        show("systemState", "UNKNOWN");
-        show("lastCheck", new Date().toLocaleString());
-        console.error("NEXUS status check failed:", error);
-      } finally {
-        button.disabled = false;
-        button.textContent = "REFRESH SYSTEM STATUS";
-      }
-    }
-
-    refreshStatus();
-  </script>
-</body>
-</html>
-
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NEXUS AI Analyst</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;padding:18px;background:#080d19;color:#edf3ff;font-family:Arial,sans-serif}
-header{display:flex;justify-content:space-between;align-items:center}
-h1{color:#60a5fa;letter-spacing:4px}
-.panel{background:#131e32;border:1px solid #293b58;border-radius:14px;padding:16px;margin:15px 0}
-.muted{color:#9aabc5;font-size:13px}
-.market{display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid #293b58}
-.market:last-child{border:0}
-.wait{color:#fbbf24;font-weight:bold}
-.good{color:#4ade80}
-h3{margin-top:0}
-.tag{background:#263957;padding:5px 9px;border-radius:7px;font-size:12px}
-</style>
-</head>
-<body>
-
-<header>
-<div>
-<h1>NEXUS</h1>
-<div class="muted">AI MARKET ANALYST</div>
-</div>
-<span class="wait">● DEMO</span>
-</header>
-
-<div class="panel">
-<h3>System status</h3>
-<div class="good">Dashboard operational</div>
-<p class="muted">Market data connection: Not configured</p>
-<p class="muted">MT5 connection: Not connected</p>
-</div>
-
-<div class="panel">
-<h3>Market analysis</h3>
-<p class="muted">Markets monitored: M15 entry / H1 trend</p>
-
-<div class="market">
-<b>EURUSD</b><span class="wait">WAITING</span>
-</div>
-<div class="market">
-<b>GBPUSD</b><span class="wait">WAITING</span>
-</div>
-<div class="market">
-<b>XAUUSD</b><span class="wait">WAITING</span>
-</div>
-<div class="market">
-<b>BTCUSD</b><span class="wait">WAITING</span>
-</div>
-<p class="muted">BUY / SELL signals will require verified live or historical market data.</p>
-</div>
-
-<div class="panel">
-<h3>Analysis indicators</h3>
-<div class="market"><span>EMA 20 / 50</span><span class="tag">Pending data</span></div>
-<div class="market"><span>EMA 50 / 200</span><span class="tag">Pending data</span></div>
-<div class="market"><span>RSI</span><span class="tag">Pending data</span></div>
-<div class="market"><span>MACD</span><span class="tag">Pending data</span></div>
-<div class="market"><span>ATR</span><span class="tag">Pending data</span></div>
-</div>
-
-<div class="panel">
-<h3>Risk management</h3>
-<div class="market"><span>Risk per trade</span><b>0.25%</b></div>
-<div class="market"><span>Daily loss limit</span><b>1%</b></div>
-<div class="market"><span>Maximum positions</span><b>2</b></div>
-<div class="market"><span>Reward / risk target</span><b>1:1.5</b></div>
-</div>
-
-<div class="panel">
-<h3>Trading control</h3>
-<div class="good">AUTOMATED TRADING DISABLED</div>
-<p class="muted">This is an analysis dashboard prototype. It does not connect to MT5 or execute trades.</p>
-</div>
-
-<footer class="muted" style="text-align:center;padding:20px">
-NEXUS AI · VERSION 1.1
-</footer>
-</body>
-</html>
-
-<!DOCTYPE html>
-<html lang="en">
-<head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NEXUS AI</title>
+<meta name="theme-color" content="#080d18">
+<title>NEXUS | AI Trading Assistant</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;padding:18px;background:#080d19;color:#edf3ff;font-family:Arial,sans-serif}
-header{display:flex;justify-content:space-between;align-items:center}
-h1{color:#60a5fa;letter-spacing:4px}
-.panel{background:#131e32;border:1px solid #293b58;border-radius:14px;padding:16px;margin:15px 0}
-.muted{color:#9aabc5;font-size:13px}
-.status{color:#fbbf24}
-.market{display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid #293b58}
-.market:last-child{border:0}
-button{width:100%;padding:14px;border:0;border-radius:9px;background:#1d4ed8;color:white;font-weight:bold}
-.value{font-size:23px;font-weight:bold}
+:root {
+  --bg:#080d18; --panel:#111a2b; --line:#26354d;
+  --text:#edf3ff; --muted:#91a0b8; --cyan:#42d9e8;
+  --green:#42d69b; --yellow:#f5c66a;
+}
+* {box-sizing:border-box}
+body {
+  margin:0; padding:22px 14px 40px;
+  background:var(--bg); color:var(--text);
+  font-family:Arial,sans-serif;
+}
+main {max-width:720px;margin:auto}
+header {
+  display:flex;justify-content:space-between;
+  align-items:center;margin-bottom:24px;
+}
+h1 {font-size:29px;letter-spacing:4px;margin:0}
+.subtitle {font-size:11px;color:var(--muted);margin-top:6px}
+.demo {
+  border:1px solid var(--line);border-radius:20px;
+  padding:8px 12px;color:var(--yellow);font-size:11px;
+}
+h2 {
+  font-size:12px;color:var(--cyan);
+  letter-spacing:1.5px;margin:24px 0 10px;
+}
+.card {
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:12px;padding:16px;margin-bottom:12px;
+}
+.line {
+  display:flex;justify-content:space-between;
+  gap:12px;padding:11px 0;border-bottom:1px solid var(--line);
+  font-size:13px;
+}
+.line:last-child {border-bottom:0}
+.line span:first-child {color:var(--muted)}
+.line span:last-child {text-align:right}
+.status {font-weight:bold;color:var(--yellow)}
+.note {font-size:12px;color:var(--muted);line-height:1.6}
+.grid {display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.market {
+  background:#0c1422;border:1px solid var(--line);
+  border-radius:10px;padding:14px;
+}
+.symbol {font-weight:bold}
+.pending {font-size:11px;color:var(--yellow);margin-top:8px}
+button {
+  width:100%;padding:13px;margin-top:14px;
+  border:0;border-radius:8px;background:var(--cyan);
+  color:#07131b;font-weight:bold;cursor:pointer;
+}
+button:disabled {opacity:.6}
+.warning {
+  padding:14px;border:1px solid #715b32;
+  border-radius:10px;background:#211b12;
+  color:#f4d69c;font-size:12px;line-height:1.6;
+}
+footer {
+  text-align:center;color:var(--muted);
+  font-size:10px;line-height:1.7;margin-top:25px;
+}
 </style>
 </head>
 <body>
-
+<main>
 <header>
-<div>
-<h1>NEXUS</h1>
-<div class="muted">PERSONAL AI ASSISTANT</div>
-</div>
-<span class="status">● DEMO</span>
+  <div>
+    <h1>NEXUS</h1>
+    <div class="subtitle">PERSONAL AI TRADING ASSISTANT</div>
+  </div>
+  <div class="demo">DEMO ONLY</div>
 </header>
 
-<div class="panel">
-<h3>Connection</h3>
-<div class="value status">Not connected</div>
-<p class="muted">MT5 connection not configured.</p>
+<h2>SYSTEM CONNECTION</h2>
+<section class="card">
+  <div class="line">
+    <span>Backend API</span>
+    <span class="status" id="backendStatus">CHECKING...</span>
+  </div>
+  <p class="note" id="connectionMessage">
+    Checking the NEXUS backend. The first connection may take a little time.
+  </p>
+  <div class="line">
+    <span>System state</span>
+    <span id="systemState">UNKNOWN</span>
+  </div>
+  <div class="line">
+    <span>Last status check</span>
+    <span id="lastCheck">Not checked</span>
+  </div>
+  <button id="refreshButton" onclick="refreshStatus()">REFRESH SYSTEM STATUS</button>
+</section>
+
+<h2>LIVE SYSTEM COMPONENTS</h2>
+<section class="card">
+  <div class="line"><span>Market data</span><span id="marketData">NOT CONNECTED</span></div>
+  <div class="line"><span>Strategy engine</span><span id="strategyEngine">NOT RUNNING</span></div>
+  <div class="line"><span>Risk engine</span><span id="riskEngine">NOT RUNNING</span></div>
+  <div class="line"><span>MT5 connection</span><span id="mt5Connection">NOT CONNECTED</span></div>
+  <div class="line"><span>Automated trading</span><span id="autoTrading">DISABLED</span></div>
+  <div class="line"><span>Emergency stop</span><span id="emergencyStop">ACTIVE</span></div>
+</section>
+
+<h2>MARKET WATCH</h2>
+<section class="grid">
+  <div class="market"><div class="symbol">EURUSD</div><div class="pending">WAITING FOR DATA</div></div>
+  <div class="market"><div class="symbol">GBPUSD</div><div class="pending">WAITING FOR DATA</div></div>
+  <div class="market"><div class="symbol">XAUUSD</div><div class="pending">WAITING FOR DATA</div></div>
+  <div class="market"><div class="symbol">BTCUSD</div><div class="pending">WAITING FOR DATA</div></div>
+</section>
+
+<h2>STRATEGY CONFIGURATION</h2>
+<section class="card">
+  <div class="line"><span>Strategy</span><span>Adaptive Hybrid</span></div>
+  <div class="line"><span>Timeframes</span><span>M15 / H1</span></div>
+  <div class="line"><span>Indicators</span><span>EMA / RSI / MACD / ATR</span></div>
+  <div class="line"><span>Signal status</span><span>NOT CONNECTED</span></div>
+</section>
+
+<h2>RISK MANAGEMENT</h2>
+<section class="card">
+  <div class="line"><span>Risk per trade</span><span>0.25%</span></div>
+  <div class="line"><span>Daily loss limit</span><span>1%</span></div>
+  <div class="line"><span>Maximum positions</span><span>2</span></div>
+  <div class="line"><span>Reward / risk target</span><span>1 : 1.5</span></div>
+  <div class="line"><span>Martingale / grid</span><span>PROHIBITED</span></div>
+</section>
+
+<div class="warning">
+  <strong>SAFETY NOTICE</strong><br>
+  NEXUS is in development mode. Market data is not connected.
+  The backend status connection does not mean MT5 is connected.
+  Automated trading is disabled. No orders can be placed from this dashboard.
 </div>
 
-<div class="panel">
-<h3>Market Watch</h3>
-<div class="market"><b>EURUSD</b><span class="muted">Waiting for data</span></div>
-<div class="market"><b>GBPUSD</b><span class="muted">Waiting for data</span></div>
-<div class="market"><b>XAUUSD</b><span class="muted">Waiting for data</span></div>
-<div class="market"><b>BTCUSD</b><span class="muted">Waiting for data</span></div>
-</div>
-
-<div class="panel">
-<h3>Risk Management</h3>
-<div class="market"><span>Risk per trade</span><b>0.25%</b></div>
-<div class="market"><span>Daily loss limit</span><b>1%</b></div>
-<div class="market"><span>Maximum positions</span><b>2</b></div>
-<div class="market"><span>Strategy</span><b>Adaptive</b></div>
-</div>
-
-<div class="panel">
-<h3>Trading Control</h3>
-<div class="value" style="color:#4ade80">DISABLED</div>
-<p class="muted">No real trades can be placed from this dashboard yet.</p>
-<button onclick="alert('NEXUS preview: trading remains disabled.')">
-CHECK SAFETY STATUS
-</button>
-</div>
-
-<footer class="muted" style="text-align:center;padding:20px">
-NEXUS AI · VERSION 1.0
+<footer>
+  NEXUS PERSONAL PROJECT · DEVELOPMENT BUILD<br>
+  DEMO ENVIRONMENT ONLY · NO LIVE TRADE EXECUTION
 </footer>
+</main>
 
+<script>
+const API_URL = "https://nuxes2.onrender.com/api/v1/status";
+
+function setText(id, value) {
+  document.getElementById(id).textContent = String(value);
+}
+
+async function refreshStatus() {
+  const button = document.getElementById("refreshButton");
+  button.disabled = true;
+  button.textContent = "CONNECTING...";
+  setText("backendStatus", "CHECKING...");
+  setText("connectionMessage", "Contacting NEXUS backend...");
+
+  try {
+    const response = await fetch(API_URL, {
+      method: "GET",
+      headers: {"Accept": "application/json"},
+      cache: "no-store"
+    });
+
+    if (!response.ok) throw new Error("HTTP " + response.status);
+
+    const data = await response.json();
+
+    setText("backendStatus", "BACKEND ONLINE");
+    setText("connectionMessage", "NEXUS backend responded successfully.");
+    setText("systemState", data.system_state ?? "UNKNOWN");
+    setText("marketData", data.market_data ?? "UNKNOWN");
+    setText("strategyEngine", data.strategy_engine ?? "UNKNOWN");
+    setText("riskEngine", data.risk_engine ?? "UNKNOWN");
+    setText("mt5Connection", data.mt5_connection ?? "UNKNOWN");
+    setText("autoTrading", data.automated_trading_enabled === true ? "ENABLED" : "DISABLED");
+    setText("emergencyStop", data.emergency_stop === true ? "ACTIVE" : "INACTIVE");
+    setText("lastCheck", new Date().toLocaleString());
+  } catch (error) {
+    setText("backendStatus", "BACKEND OFFLINE");
+    setText("connectionMessage",
+      "Could not retrieve status. The free server may be waking up. Try refreshing shortly.");
+    setText("systemState", "UNKNOWN");
+    setText("lastCheck", new Date().toLocaleString());
+    console.error("NEXUS status error:", error);
+  } finally {
+    button.disabled = false;
+    button.textContent = "REFRESH SYSTEM STATUS";
+  }
+}
+
+refreshStatus();
+</script>
 </body>
 </html>
