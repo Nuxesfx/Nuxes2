@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 from typing import Literal
 
 from fastapi import FastAPI, Header, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, ConfigDict, Field
 
 app = FastAPI(
@@ -13,12 +14,13 @@ app = FastAPI(
     version="1.0"
 )
 
-APPROVED_SYMBOLS = {
-    "EURUSD",
-    "GBPUSD",
-    "XAUUSD",
-    "BTCUSD"
-}
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["https://nuxesfx.github.io"],
+    allow_credentials=False,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type", "X-Nexus-Api-Key"],
+)
 
 class TradeSignal(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -155,5 +157,5 @@ def validate_signal(
         "reward_to_risk": round(reward_risk, 2),
         "execution": "NOT_AUTHORIZED",
         "environment": "DEMO_ONLY",
-        "message": "Signal passed basic validation only. Independent risk approval and MT5 checks are still required."
+        "message": "Basic validation only. Independent risk approval and MT5 checks are still required."
     }
