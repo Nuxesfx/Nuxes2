@@ -1,0 +1,37 @@
+
+{
+  "project": "NEXUS",
+  "version": "1.0",
+  "environment": "DEMO_ONLY",
+  "system_state": "DEVELOPMENT",
+  "market_data": {
+    "status": "NOT_CONNECTED",
+    "last_update_utc": null
+  },
+  "strategy_engine": {
+    "status": "NOT_RUNNING",
+    "mode": "ADAPTIVE_HYBRID"
+  },
+  "risk_engine": {
+    "status": "NOT_RUNNING",
+    "approval_required": true
+  },
+  "mt5_connection": {
+    "status": "NOT_CONNECTED",
+    "account_type": "DEMO_ONLY"
+  },
+  "execution": {
+    "automated_trading_enabled": false,
+    "emergency_stop": true
+  },
+  "dashboard": {
+    "status": "PROTOTYPE",
+    "show_placeholder_data": true
+  },
+  "safety": {
+    "live_trading_permitted": false,
+    "reject_unknown_symbols": true,
+    "reject_expired_signals": true,
+    "reject_duplicate_orders": true
+  }
+}
